@@ -46,11 +46,11 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.GitHub.Repositories.Releases" Version="11.0.1259" />
-        <PackageReference Include="Soenneker.Managers.HashChecking" Version="11.0.963" />
-        <PackageReference Include="Soenneker.Managers.HashSaving" Version="11.0.1482" PrivateAssets="analyzers;build" />
-        <PackageReference Include="Soenneker.Managers.NuGetPackage" Version="11.0.1438" />
-        <PackageReference Include="Soenneker.Utils.Environment" Version="11.0.839" />
+        <PackageReference Include="Soenneker.GitHub.Repositories.Releases" Version="11.0.1262" />
+        <PackageReference Include="Soenneker.Managers.HashChecking" Version="11.0.964" />
+        <PackageReference Include="Soenneker.Managers.HashSaving" Version="11.0.1484" PrivateAssets="analyzers;build" />
+        <PackageReference Include="Soenneker.Managers.NuGetPackage" Version="11.0.1440" />
+        <PackageReference Include="Soenneker.Utils.Environment" Version="11.0.840" />
     </ItemGroup>
     <ItemGroup>
     </ItemGroup>
