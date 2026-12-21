@@ -50,8 +50,9 @@ public sealed class RunnersManager : IRunnersManager
     public async ValueTask AddFileAtPathToRepoIfNeeded(string filePath, string fileName, string libraryName, string gitRepoUri,
         CancellationToken cancellationToken = default, string? updateDetails = null)
     {
-        _logger.LogInformation("Adding file to repo if changes are needed for {FileName} in {LibraryName} from {GitRepoUri}...", fileName, libraryName,
-            gitRepoUri);
+        if (_logger.IsEnabled(LogLevel.Information))
+            _logger.LogInformation("Adding file to repo if changes are needed for {FileName} in {LibraryName} from {GitRepoUri}...", fileName, libraryName,
+                gitRepoUri);
 
         string gitDirectory = await _gitUtil.CloneToTempDirectory(gitRepoUri, cancellationToken: cancellationToken)
                                             .NoSync();
@@ -60,13 +61,14 @@ public sealed class RunnersManager : IRunnersManager
         {
             string resourcesDirectory = GetPathWithin(gitDirectory, Path.Combine("src", libraryName, "Resources"), "Resources directory");
             string targetFilePath = GetPathWithin(resourcesDirectory, fileName, "Target file");
-            await _directoryUtil.Create(resourcesDirectory, cancellationToken: cancellationToken).NoSync();
 
             (bool needToUpdate, string newHash) = await _hashChecker.CheckForHashDifferences(gitDirectory, filePath, _hashFilename, cancellationToken)
                                                                      .NoSync();
 
             if (!needToUpdate)
                 return;
+
+            await _directoryUtil.Create(resourcesDirectory, cancellationToken: cancellationToken).NoSync();
 
             string gitName = EnvironmentUtil.GetVariableStrict("GIT__NAME");
             string gitEmail = EnvironmentUtil.GetVariableStrict("GIT__EMAIL");
@@ -88,7 +90,8 @@ public sealed class RunnersManager : IRunnersManager
     public async ValueTask PushIfChangesNeeded(string filePath, string fileName, string libraryName, string gitRepoUri, bool ignoreHashing = false,
         CancellationToken cancellationToken = default, string? updateDetails = null)
     {
-        _logger.LogInformation("Pushing if changes are needed for {FileName} in {LibraryName} from {GitRepoUri}...", fileName, libraryName, gitRepoUri);
+        if (_logger.IsEnabled(LogLevel.Information))
+            _logger.LogInformation("Pushing if changes are needed for {FileName} in {LibraryName} from {GitRepoUri}...", fileName, libraryName, gitRepoUri);
 
         string gitDirectory = await _gitUtil.CloneToTempDirectory(gitRepoUri, cancellationToken: cancellationToken)
                                             .NoSync();
@@ -139,8 +142,9 @@ public sealed class RunnersManager : IRunnersManager
     public async ValueTask PushIfChangesNeededForDirectory(string resourcesRelativeDir, string sourceDir, string libraryName, string gitRepoUri,
         bool ignoreHashing = false, CancellationToken cancellationToken = default, string? updateDetails = null)
     {
-        _logger.LogInformation("Pushing if changes are needed for {resourcesRelativeDir} in {LibraryName} from {GitRepoUri}...", resourcesRelativeDir,
-            libraryName, gitRepoUri);
+        if (_logger.IsEnabled(LogLevel.Information))
+            _logger.LogInformation("Pushing if changes are needed for {resourcesRelativeDir} in {LibraryName} from {GitRepoUri}...", resourcesRelativeDir,
+                libraryName, gitRepoUri);
 
         string gitDirectory = await _gitUtil.CloneToTempDirectory(gitRepoUri, cancellationToken: cancellationToken)
                                             .NoSync();
@@ -149,9 +153,6 @@ public sealed class RunnersManager : IRunnersManager
         {
             string resourcesDirectory = GetPathWithin(gitDirectory, Path.Combine("src", libraryName, "Resources"), "Resources directory");
             string targetDir = GetPathWithin(resourcesDirectory, resourcesRelativeDir, "Target directory");
-
-            await _directoryUtil.Create(targetDir, cancellationToken: cancellationToken)
-                                .NoSync();
 
             (bool needToUpdate, string newHash) = await _hashChecker.CheckForHashDifferencesOfDirectory(gitDirectory, sourceDir, _hashFilename,
                                                                          cancellationToken)
@@ -165,6 +166,9 @@ public sealed class RunnersManager : IRunnersManager
             {
                 return;
             }
+
+            await _directoryUtil.Create(targetDir, cancellationToken: cancellationToken)
+                                .NoSync();
 
             string gitName = EnvironmentUtil.GetVariableStrict("GIT__NAME");
             string gitEmail = EnvironmentUtil.GetVariableStrict("GIT__EMAIL");
@@ -208,9 +212,9 @@ public sealed class RunnersManager : IRunnersManager
     {
         string root = Path.GetFullPath(rootDirectory);
         string candidate = Path.GetFullPath(path, root);
-        string rootPrefix = Path.TrimEndingDirectorySeparator(root) + Path.DirectorySeparatorChar;
-
-        if (!candidate.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
+        ReadOnlySpan<char> prefix = Path.TrimEndingDirectorySeparator(root.AsSpan());
+        if (candidate.Length <= prefix.Length || candidate[prefix.Length] != Path.DirectorySeparatorChar ||
+            !candidate.AsSpan().StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"{description} must be located within {root}.");
 
         return candidate;
