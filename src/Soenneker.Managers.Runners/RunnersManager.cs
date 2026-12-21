@@ -20,6 +20,16 @@ namespace Soenneker.Managers.Runners;
 
 public sealed class RunnersManager : IRunnersManager
 {
+    private static readonly Action<ILogger, string, string, string, Exception?> _logAdding =
+        LoggerMessage.Define<string, string, string>(LogLevel.Information, default,
+            "Adding file to repo if changes are needed for {FileName} in {LibraryName} from {GitRepoUri}...", new LogDefineOptions { SkipEnabledCheck = true });
+    private static readonly Action<ILogger, string, string, string, Exception?> _logPushing =
+        LoggerMessage.Define<string, string, string>(LogLevel.Information, default,
+            "Pushing if changes are needed for {FileName} in {LibraryName} from {GitRepoUri}...", new LogDefineOptions { SkipEnabledCheck = true });
+    private static readonly Action<ILogger, string, string, string, Exception?> _logResources =
+        LoggerMessage.Define<string, string, string>(LogLevel.Information, default,
+            "Pushing if changes are needed for {resourcesRelativeDir} in {LibraryName} from {GitRepoUri}...", new LogDefineOptions { SkipEnabledCheck = true });
+
     private readonly ILogger<RunnersManager> _logger;
     private readonly IGitUtil _gitUtil;
     private readonly IHashCheckingManager _hashChecker;
@@ -51,8 +61,7 @@ public sealed class RunnersManager : IRunnersManager
         CancellationToken cancellationToken = default, string? updateDetails = null)
     {
         if (_logger.IsEnabled(LogLevel.Information))
-            _logger.LogInformation("Adding file to repo if changes are needed for {FileName} in {LibraryName} from {GitRepoUri}...", fileName, libraryName,
-                gitRepoUri);
+            _logAdding(_logger, fileName, libraryName, gitRepoUri, null);
 
         string gitDirectory = await _gitUtil.CloneToTempDirectory(gitRepoUri, cancellationToken: cancellationToken)
                                             .NoSync();
@@ -91,7 +100,7 @@ public sealed class RunnersManager : IRunnersManager
         CancellationToken cancellationToken = default, string? updateDetails = null)
     {
         if (_logger.IsEnabled(LogLevel.Information))
-            _logger.LogInformation("Pushing if changes are needed for {FileName} in {LibraryName} from {GitRepoUri}...", fileName, libraryName, gitRepoUri);
+            _logPushing(_logger, fileName, libraryName, gitRepoUri, null);
 
         string gitDirectory = await _gitUtil.CloneToTempDirectory(gitRepoUri, cancellationToken: cancellationToken)
                                             .NoSync();
@@ -143,8 +152,7 @@ public sealed class RunnersManager : IRunnersManager
         bool ignoreHashing = false, CancellationToken cancellationToken = default, string? updateDetails = null)
     {
         if (_logger.IsEnabled(LogLevel.Information))
-            _logger.LogInformation("Pushing if changes are needed for {resourcesRelativeDir} in {LibraryName} from {GitRepoUri}...", resourcesRelativeDir,
-                libraryName, gitRepoUri);
+            _logResources(_logger, resourcesRelativeDir, libraryName, gitRepoUri, null);
 
         string gitDirectory = await _gitUtil.CloneToTempDirectory(gitRepoUri, cancellationToken: cancellationToken)
                                             .NoSync();
