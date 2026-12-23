@@ -50,7 +50,7 @@
         <PackageReference Include="Soenneker.Managers.HashChecking" Version="11.0.966" />
         <PackageReference Include="Soenneker.Managers.HashSaving" Version="11.0.1502" PrivateAssets="analyzers;build" />
         <PackageReference Include="Soenneker.Managers.NuGetPackage" Version="11.0.1449" />
-        <PackageReference Include="Soenneker.Utils.Environment" Version="11.0.849" />
+        <PackageReference Include="Soenneker.Utils.Environment" Version="11.0.850" />
     </ItemGroup>
     <ItemGroup>
     </ItemGroup>
