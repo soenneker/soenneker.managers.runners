@@ -48,7 +48,7 @@
     <ItemGroup>
         <PackageReference Include="Soenneker.GitHub.Repositories.Releases" Version="11.0.1289" />
         <PackageReference Include="Soenneker.Managers.HashChecking" Version="11.0.969" />
-        <PackageReference Include="Soenneker.Managers.HashSaving" Version="11.0.1505" PrivateAssets="analyzers;build" />
+        <PackageReference Include="Soenneker.Managers.HashSaving" Version="11.0.1506" PrivateAssets="analyzers;build" />
         <PackageReference Include="Soenneker.Managers.NuGetPackage" Version="11.0.1450" />
         <PackageReference Include="Soenneker.Utils.Environment" Version="11.0.850" />
     </ItemGroup>
